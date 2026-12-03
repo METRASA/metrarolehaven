@@ -1,0 +1,1054 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>METRA | Metropolitana de Transporte S.A.</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+:root {
+  --violet:#7138B8;
+  --violet-dark:#4c247d;
+  --lime:#A8D832;
+  --bg:#f5f3f8;
+  --white:#fff;
+  --dark:#272330;
+  --gray:#77727f;
+  --red:#d94a4a;
+  --green:#4b9c40;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
+header{background:var(--violet);color:white;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px #0002}
+.logo{font-size:27px;font-weight:900;cursor:pointer;letter-spacing:1px}
+.logo span{color:var(--lime)}
+.logo img{max-height:42px;max-width:150px;object-fit:contain;vertical-align:middle}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{background:transparent;color:white;border:0;padding:9px;cursor:pointer;font-weight:bold}
+nav button:hover{color:var(--lime)}
+main{max-width:1250px;margin:auto;padding:25px 4%;min-height:75vh}
+.page{display:none}
+.page.active{display:block}
+.hero{background:linear-gradient(120deg,var(--violet),var(--violet-dark));color:white;padding:55px 7%;border-radius:18px;margin-bottom:25px}
+.hero h1{font-size:clamp(30px,5vw,48px);margin-bottom:15px}
+.hero p{line-height:1.6;font-size:17px}
+.hero span{color:var(--lime)}
+.card,.panel,.searchbox{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 15px #0000000b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+h2{color:var(--violet);margin-bottom:18px}
+h3{margin-bottom:12px}
+p{line-height:1.5}
+.muted{color:var(--gray);font-size:14px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:7px 0 14px;font-size:15px;background:white;color:var(--dark)}
+textarea{min-height:100px;resize:vertical}
+label{font-weight:bold;font-size:14px;display:block;margin-top:8px}
+.btn{background:var(--violet);color:white;padding:12px 18px;border:0;border-radius:8px;cursor:pointer;font-weight:bold;margin:4px 3px 4px 0}
+.btn:hover{opacity:.88}
+.btn.lime{background:var(--lime);color:#202020}
+.btn.gray{background:#777}
+.btn.red{background:var(--red)}
+.btn.small{padding:7px 11px;font-size:12px}
+.notice{padding:14px;border-radius:9px;margin:10px 0;background:#f0e9fa;border-left:4px solid var(--violet)}
+.notice.warning{background:#fff5dc;border-color:#e4ad31}
+.notice.success{background:#e9f6e6;border-color:var(--green)}
+.status{font-weight:bold;color:var(--green)}
+.status.bad{color:var(--red)}
+.status.neutral{color:#a47720}
+hr{border:0;border-top:1px solid #eee;margin:18px 0}
+footer{background:#282330;color:white;padding:30px 5%;text-align:center}
+footer span{color:var(--lime)}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.tabs button{border:0;border-radius:7px;padding:10px 13px;background:#e9e3f1;color:var(--violet);font-weight:bold;cursor:pointer}
+.tabs button.active{background:var(--violet);color:white}
+.admin-section{display:none}
+.admin-section.active{display:block}
+.item{padding:15px;border:1px solid #eee;border-radius:10px;margin:10px 0;background:white}
+.item h3{color:var(--violet)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#eee;font-size:12px;font-weight:bold}
+.pill.green{background:#e3f5dc;color:#34772c}
+.pill.red{background:#ffe5e5;color:#b42d2d}
+#loginModal{display:none;position:fixed;inset:0;background:#0009;z-index:30;align-items:center;justify-content:center;padding:15px}
+.modal{background:white;border-radius:15px;padding:25px;width:100%;max-width:420px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#282330;color:white;padding:13px 20px;border-radius:9px;display:none;z-index:50;max-width:90%;text-align:center}
+#ticketQR{margin:15px auto;width:max-content}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+td,th{text-align:left;padding:10px;border-bottom:1px solid #eee;font-size:14px}
+th{color:var(--violet)}
+.hidden{display:none!important}
+@media(max-width:650px){
+ header{justify-content:center}
+ nav{justify-content:center}
+ nav button{font-size:12px;padding:7px}
+ main{padding:18px 4%}
+ .hero{padding:35px 7%}
+ table{font-size:12px}
+ td,th{padding:7px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo" id="brand" onclick="go('inicio')">ME<span>TRA</span></div>
+  <nav>
+    <button onclick="go('inicio')">Inicio</button>
+    <button onclick="go('servicios')">Servicios y líneas</button>
+    <button onclick="go('horarios')">Horarios</button>
+    <button onclick="go('boleteria')">Boletería</button>
+    <button onclick="go('mispasajes')">Mis pasajes</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- INICIO -->
+<section id="inicio" class="page active">
+  <div class="hero">
+    <h1>Viajá con <span>METRA.</span></h1>
+    <p>Conectamos destinos, acercamos personas.</p>
+    <br>
+    <button class="btn lime" onclick="go('boleteria')">Comprar pasajes</button>
+    <button class="btn" style="background:white;color:#7138B8" onclick="go('horarios')">Consultar horarios</button>
+  </div>
+
+  <div class="searchbox">
+    <h2>¿A dónde querés viajar?</h2>
+    <label>Origen</label>
+    <input id="homeOrigin" list="allStops" placeholder="Ej. Terminal Central">
+    <label>Destino</label>
+    <input id="homeDestination" list="allStops" placeholder="Ej. Playa Norte">
+    <datalist id="allStops"></datalist>
+    <button class="btn" onclick="homeSearch()">Buscar servicios</button>
+  </div>
+
+  <h2>Servicios destacados</h2>
+  <div id="homeServices" class="grid"></div>
+
+  <h2>Novedades</h2>
+  <div id="homeNews"></div>
+
+  <h2>Avisos operativos</h2>
+  <div id="homeNotices"></div>
+</section>
+
+<!-- SERVICIOS -->
+<section id="servicios" class="page">
+  <h2>Servicios y líneas</h2>
+  <p class="muted">Consultá los servicios disponibles de METRA y sus unidades asignadas.</p>
+  <br>
+  <div id="servicesList" class="grid"></div>
+</section>
+
+<!-- HORARIOS -->
+<section id="horarios" class="page">
+  <h2>Consulta de horarios</h2>
+  <div class="searchbox">
+    <label>Seleccioná un servicio</label>
+    <select id="scheduleSelect"></select>
+    <button class="btn" onclick="showSchedule()">Ver horarios</button>
+  </div>
+  <div id="scheduleResult"></div>
+</section>
+
+<!-- BOLETERÍA -->
+<section id="boleteria" class="page">
+  <h2>Boletería METRA</h2>
+  <div class="card">
+    <p>Completá los datos para consultar y adquirir tu pasaje.</p>
+    <label>Origen</label>
+    <input id="ticketOrigin" list="allStops" placeholder="Parada de origen">
+    <label>Destino</label>
+    <input id="ticketDestination" list="allStops" placeholder="Parada de destino">
+    <button class="btn" onclick="searchTicketServices()">Buscar viajes</button>
+  </div>
+  <div id="ticketOptions"></div>
+  <div id="purchaseForm" class="card hidden">
+    <h3>Datos del pasajero</h3>
+    <p id="selectedTrip"></p>
+    <label>Nombre del pasajero</label>
+    <input id="passengerName" placeholder="Nombre y apellido">
+    <label>Usuario de Roblox / RoleHaven</label>
+    <input id="passengerUser" placeholder="Usuario">
+    <label>Fecha del viaje</label>
+    <input id="travelDate" type="date">
+    <button class="btn lime" onclick="buyTicket()">Confirmar compra</button>
+  </div>
+  <div id="ticketResult"></div>
+</section>
+
+<!-- MIS PASAJES -->
+<section id="mispasajes" class="page">
+  <h2>Mis pasajes</h2>
+  <div class="card">
+    <p>Buscá tus pasajes utilizando tu usuario de Roblox / RoleHaven.</p>
+    <label>Usuario</label>
+    <input id="lookupUser" placeholder="Tu usuario">
+    <button class="btn" onclick="findTickets()">Buscar pasajes</button>
+  </div>
+  <div id="myTickets"></div>
+  <p class="muted">Para solicitar una cancelación, comunicate con el personal de METRA en su servidor de Discord.</p>
+</section>
+
+<!-- ADMINISTRACIÓN -->
+<section id="admin" class="page">
+  <div class="row">
+    <div>
+      <h2>Panel de administración</h2>
+      <p class="muted" id="adminEmail"></p>
+    </div>
+    <button class="btn red" onclick="logoutAdmin()">Cerrar sesión</button>
+  </div>
+
+  <div class="notice success">Sesión administrativa activa.</div>
+
+  <div class="tabs">
+    <button class="active" onclick="adminTab('dash',this)">Resumen</button>
+    <button onclick="adminTab('servicesAdmin',this)">Servicios</button>
+    <button onclick="adminTab('newsAdmin',this)">Novedades</button>
+    <button onclick="adminTab('noticesAdmin',this)">Avisos</button>
+    <button onclick="adminTab('ticketsAdmin',this)">Pasajes</button>
+    <button onclick="adminTab('settingsAdmin',this)">Configuración</button>
+  </div>
+
+  <div id="dash" class="admin-section active">
+    <div class="grid">
+      <div class="card"><h3>Servicios</h3><h2 id="countServices">0</h2></div>
+      <div class="card"><h3>Pasajes</h3><h2 id="countTickets">0</h2></div>
+      <div class="card"><h3>Novedades</h3><h2 id="countNews">0</h2></div>
+    </div>
+    <div class="card">
+      <h3>Administración de METRA</h3>
+      <p>Desde este panel podés administrar los servicios, horarios, unidades, avisos, novedades y pasajes.</p>
+    </div>
+  </div>
+
+  <div id="servicesAdmin" class="admin-section">
+    <div class="card">
+      <h3>Crear / modificar servicio</h3>
+      <input id="editServiceId" type="hidden">
+      <label>Nombre del servicio</label>
+      <input id="serviceName" placeholder="31 RAMAL 1">
+      <label>Línea</label>
+      <input id="serviceLine" placeholder="31">
+      <label>Unidad asignada</label>
+      <input id="serviceUnit" placeholder="MegaBus Urbano E interno 3">
+      <label>Desde</label>
+      <input id="serviceFrom" placeholder="Terminal Central">
+      <label>Hasta</label>
+      <input id="serviceTo" placeholder="Playa Norte">
+      <label>Estado</label>
+      <input id="serviceStatus" placeholder="Servicio normal">
+      <label>Tarifa</label>
+      <input id="serviceFare" type="number" min="0" placeholder="100">
+      <label>Días de funcionamiento</label>
+      <input id="serviceDays" placeholder="Lunes, Martes, Miércoles, Jueves, Viernes">
+      <label>Paradas y horarios</label>
+      <p class="muted">Una parada por línea, en el formato: Nombre de parada | HH:MM</p>
+      <textarea id="serviceStops" placeholder="Terminal Central | 08:00&#10;Estación Central | 08:15&#10;Playa Norte | 09:00"></textarea>
+      <button class="btn lime" onclick="saveService()">Guardar servicio</button>
+      <button class="btn gray" onclick="clearServiceForm()">Limpiar</button>
+    </div>
+    <h3>Servicios registrados</h3>
+    <div id="adminServicesList"></div>
+  </div>
+
+  <div id="newsAdmin" class="admin-section">
+    <div class="card">
+      <h3>Publicar novedad</h3>
+      <label>Título</label>
+      <input id="newsTitle" placeholder="Nueva incorporación">
+      <label>Contenido</label>
+      <textarea id="newsText" placeholder="Escribí la novedad..."></textarea>
+      <button class="btn lime" onclick="addNews()">Publicar</button>
+    </div>
+    <div id="adminNewsList"></div>
+  </div>
+
+  <div id="noticesAdmin" class="admin-section">
+    <div class="card">
+      <h3>Publicar aviso operativo</h3>
+      <label>Título</label>
+      <input id="noticeTitle" placeholder="Servicio demorado">
+      <label>Descripción</label>
+      <textarea id="noticeText" placeholder="Información del aviso..."></textarea>
+      <button class="btn lime" onclick="addNotice()">Publicar aviso</button>
+    </div>
+    <div id="adminNoticesList"></div>
+  </div>
+
+  <div id="ticketsAdmin" class="admin-section">
+    <h3>Pasajes registrados</h3>
+    <div id="adminTicketsList"></div>
+  </div>
+
+  <div id="settingsAdmin" class="admin-section">
+    <div class="card">
+      <h3>Identidad visual</h3>
+      <label>URL del logo</label>
+      <input id="logoURL" placeholder="https://...">
+      <button class="btn lime" onclick="saveLogo()">Guardar logo</button>
+      <p class="muted">Subí la imagen a GitHub y pegá aquí su URL pública. No requiere Firebase Storage.</p>
+    </div>
+    <div class="card">
+      <h3>Información de la plataforma</h3>
+      <p>METRA — Metropolitana de Transporte S.A.</p>
+      <p>Conectamos destinos, acercamos personas.</p>
+      <p class="muted">La contraseña administrativa se gestiona desde Firebase Authentication.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <h2 style="color:white">ME<span style="color:var(--lime)">TRA</span></h2>
+  <p>Metropolitana de Transporte S.A.</p>
+  <p>Conectamos destinos, acercamos personas.</p>
+  <p class="muted" style="color:#ccc;margin-top:12px">Atención al cliente: servidor oficial de Discord de METRA.</p>
+</footer>
+
+<!-- LOGIN -->
+<div id="loginModal">
+  <div class="modal">
+    <div class="row">
+      <h2>Acceso administrativo</h2>
+      <button class="btn gray small" onclick="closeLogin()">Cerrar</button>
+    </div>
+    <p class="muted">Ingresá con la cuenta administrativa de METRA.</p>
+    <label>Email</label>
+    <input id="loginEmail" type="email" autocomplete="username" placeholder="admin@email.com">
+    <label>Contraseña</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña">
+    <button class="btn" style="width:100%" onclick="loginAdmin()">Ingresar</button>
+    <p id="loginError" class="status bad"></p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  addDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  serverTimestamp,
+  runTransaction
+} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+
+/* FIREBASE */
+const firebaseConfig = {
+  apiKey: "AIzaSyCHDaoEKda-6_24WOXerN7ZVemj6MODqUY",
+  authDomain: "metra-sa.firebaseapp.com",
+  projectId: "metra-sa",
+  storageBucket: "metra-sa.firebasestorage.app",
+  messagingSenderId: "1003340727077",
+  appId: "1:1003340727077:web:df58a4088ea7c1efb650cc"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let isAdmin = false;
+let services = [];
+let news = [];
+let notices = [];
+let tickets = [];
+let selectedService = null;
+let selectedOrigin = null;
+let selectedDestination = null;
+
+/* UTILIDADES */
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function toast(message) {
+  $("toast").textContent = message;
+  $("toast").style.display = "block";
+  setTimeout(() => $("toast").style.display = "none", 3200);
+}
+
+function money(value) {
+  return "$" + Number(value || 0).toLocaleString("es-AR");
+}
+
+function parseStops(text) {
+  return text.split("\n").map(line => {
+    const parts = line.split("|");
+    return {
+      name: (parts[0] || "").trim(),
+      time: (parts[1] || "").trim()
+    };
+  }).filter(s => s.name && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.time));
+}
+
+function normalize(value) {
+  return String(value || "").trim().toLocaleLowerCase("es");
+}
+
+/* NAVEGACIÓN */
+window.go = function(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  $(page)?.classList.add("active");
+  window.scrollTo(0,0);
+  if(page === "servicios") renderServices();
+  if(page === "horarios") fillScheduleSelect();
+};
+
+let headerClicks = 0;
+let headerTimer;
+$("brand").addEventListener("click", () => {
+  headerClicks++;
+  clearTimeout(headerTimer);
+  headerTimer = setTimeout(() => headerClicks = 0, 1800);
+  if(headerClicks >= 10) {
+    headerClicks = 0;
+    if(isAdmin) go("admin");
+    else openLogin();
+  }
+});
+
+function openLogin() {
+  $("loginModal").style.display = "flex";
+  $("loginError").textContent = "";
+}
+window.closeLogin = () => $("loginModal").style.display = "none";
+
+/* ADMINISTRADOR ÚNICO */
+async function claimOrCheckAdmin(user) {
+  const adminRef = doc(db, "sistema", "administracion");
+
+  return await runTransaction(db, async transaction => {
+    const snap = await transaction.get(adminRef);
+
+    if(!snap.exists()) {
+      transaction.set(adminRef, {
+        uid: user.uid,
+        email: user.email || "",
+        creado: serverTimestamp()
+      });
+      return true;
+    }
+
+    return snap.data().uid === user.uid;
+  });
+}
+
+window.loginAdmin = async function() {
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  if(!email || !password) {
+    $("loginError").textContent = "Completá email y contraseña.";
+    return;
+  }
+
+  $("loginError").textContent = "Verificando acceso...";
+
+  try {
+    const result = await signInWithEmailAndPassword(auth,email,password);
+    const allowed = await claimOrCheckAdmin(result.user);
+
+    if(!allowed) {
+      await signOut(auth);
+      $("loginError").textContent = "Esta cuenta no tiene autorización administrativa.";
+      return;
+    }
+
+    currentUser = result.user;
+    isAdmin = true;
+    $("loginModal").style.display = "none";
+    $("loginPassword").value = "";
+    await loadAll();
+    go("admin");
+    toast("Acceso administrativo autorizado.");
+  } catch(error) {
+    console.error(error);
+    $("loginError").textContent = friendlyError(error);
+  }
+};
+
+window.logoutAdmin = async function() {
+  await signOut(auth);
+  isAdmin = false;
+  currentUser = null;
+  go("inicio");
+  toast("Sesión cerrada.");
+};
+
+function friendlyError(error) {
+  if(error.code === "auth/invalid-credential") return "Email o contraseña incorrectos.";
+  if(error.code === "auth/too-many-requests") return "Demasiados intentos. Probá más tarde.";
+  if(error.code === "permission-denied") return "Firebase bloqueó la operación. Revisá las Rules.";
+  return error.message || "Ocurrió un error.";
+}
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+  isAdmin = false;
+
+  if(user) {
+    try {
+      const adminRef = doc(db,"sistema","administracion");
+      const snap = await getDoc(adminRef);
+      isAdmin = snap.exists() && snap.data().uid === user.uid;
+      if(!isAdmin) await signOut(auth);
+    } catch(error) {
+      console.error(error);
+      toast("No se pudo verificar la administración. Revisá las Rules.");
+    }
+  }
+
+  if(isAdmin) {
+    $("adminEmail").textContent = "Conectado: " + (user.email || "");
+    await loadAll();
+  }
+});
+
+/* CARGA DE DATOS */
+async function readCollection(name) {
+  const snap = await getDocs(collection(db,name));
+  return snap.docs.map(d => ({id:d.id,...d.data()}));
+}
+
+async function loadAll() {
+  try {
+    services = await readCollection("servicios");
+    news = await readCollection("novedades");
+    notices = await readCollection("avisos");
+    tickets = isAdmin ? await readCollection("boletos") : [];
+
+    renderHome();
+    renderServices();
+    fillScheduleSelect();
+    if(isAdmin) renderAdmin();
+  } catch(error) {
+    console.error(error);
+    toast("Error cargando datos: " + friendlyError(error));
+  }
+}
+
+/* INICIO */
+function renderHome() {
+  $("homeServices").innerHTML = services.length
+    ? services.slice(0,6).map(serviceCard).join("")
+    : '<p class="muted">Todavía no hay servicios publicados.</p>';
+
+  $("homeNews").innerHTML = news.length
+    ? news.slice(0,5).map(n => `
+      <div class="card"><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></div>
+    `).join("")
+    : '<p class="muted">No hay novedades por el momento.</p>';
+
+  $("homeNotices").innerHTML = notices.length
+    ? notices.map(n => `
+      <div class="notice warning"><strong>${esc(n.title)}</strong><p>${esc(n.text)}</p></div>
+    `).join("")
+    : '<p class="muted">No hay avisos operativos.</p>';
+
+  const stops = [...new Set(services.flatMap(s => (s.stops || []).map(p => p.name)))];
+  $("allStops").innerHTML = stops.map(s => `<option value="${esc(s)}">`).join("");
+}
+
+function serviceCard(s) {
+  return `
+    <div class="card">
+      <h3>${esc(s.name)}</h3>
+      <p><strong>Línea:</strong> ${esc(s.line)}</p>
+      <p>${esc(s.from)} → ${esc(s.to)}</p>
+      <p><strong>Unidad:</strong> ${esc(s.unit || "No asignada")}</p>
+      <p class="status">${esc(s.status || "Sin estado")}</p>
+      <button class="btn small" onclick="openServiceSchedule('${s.id}')">Ver horarios</button>
+    </div>
+  `;
+}
+
+window.openServiceSchedule = function(id) {
+  $("scheduleSelect").value = id;
+  go("horarios");
+  showSchedule();
+};
+
+window.homeSearch = function() {
+  $("ticketOrigin").value = $("homeOrigin").value;
+  $("ticketDestination").value = $("homeDestination").value;
+  go("boleteria");
+  searchTicketServices();
+};
+
+window.renderServices = function() {
+  $("servicesList").innerHTML = services.length
+    ? services.map(serviceCard).join("")
+    : '<p>No hay servicios cargados.</p>';
+};
+
+/* HORARIOS */
+function fillScheduleSelect() {
+  $("scheduleSelect").innerHTML = services.map(s =>
+    `<option value="${s.id}">${esc(s.name)}</option>`
+  ).join("");
+}
+
+window.showSchedule = function() {
+  const s = services.find(x => x.id === $("scheduleSelect").value);
+  if(!s) {
+    $("scheduleResult").innerHTML = "<p>No hay servicios disponibles.</p>";
+    return;
+  }
+
+  const stops = s.stops || [];
+  const now = new Date();
+
+  $("scheduleResult").innerHTML = `
+    <div class="card">
+      <h3>Horarios de servicio: ${esc(s.name)}</h3>
+      <p>${esc(s.from)} → ${esc(s.to)}</p>
+      <p><strong>Unidad:</strong> ${esc(s.unit || "No asignada")}</p>
+      <p><strong>Estado:</strong> ${esc(s.status || "Sin estado")}</p>
+      <p><strong>Días:</strong> ${esc((s.days || []).join(", ") || "No especificados")}</p>
+      <hr>
+      ${stops.map(stop => {
+        const [h,m] = stop.time.split(":").map(Number);
+        const past = h*60+m < now.getHours()*60+now.getMinutes();
+        return `<div class="row" style="padding:9px 0">
+          <span>${esc(stop.name)}</span>
+          <strong style="color:${past ? '#999' : '#4b9c40'}">${esc(stop.time)}</strong>
+        </div>`;
+      }).join("")}
+    </div>
+  `;
+};
+
+/* BOLETERÍA */
+window.searchTicketServices = function() {
+  const origin = normalize($("ticketOrigin").value);
+  const destination = normalize($("ticketDestination").value);
+
+  if(!origin || !destination) {
+    toast("Ingresá origen y destino.");
+    return;
+  }
+
+  const matches = services.map(s => {
+    const stops = s.stops || [];
+    const oi = stops.findIndex(p => normalize(p.name) === origin);
+    const di = stops.findIndex(p => normalize(p.name) === destination);
+    return {s,oi,di};
+  }).filter(x => x.oi >= 0 && x.di > x.oi);
+
+  if(!matches.length) {
+    $("ticketOptions").innerHTML = '<div class="notice warning">No encontramos servicios que conecten esas paradas en ese orden.</div>';
+    $("purchaseForm").classList.add("hidden");
+    return;
+  }
+
+  $("ticketOptions").innerHTML = matches.map(x => `
+    <div class="card">
+      <h3>${esc(x.s.name)}</h3>
+      <p>${esc(x.s.stops[x.oi].time)} — ${esc(x.s.stops[x.di].time)}</p>
+      <p><strong>Unidad:</strong> ${esc(x.s.unit || "No asignada")}</p>
+      <p><strong>Estado:</strong> ${esc(x.s.status || "Sin estado")}</p>
+      <p><strong>Tarifa:</strong> ${money(x.s.fare)}</p>
+      <button class="btn" onclick="selectTrip('${x.s.id}',${x.oi},${x.di})">Seleccionar viaje</button>
+    </div>
+  `).join("");
+};
+
+window.selectTrip = function(id,oi,di) {
+  selectedService = services.find(s => s.id === id);
+  selectedOrigin = oi;
+  selectedDestination = di;
+
+  const stops = selectedService.stops;
+  $("selectedTrip").textContent =
+    `${selectedService.name}: ${stops[oi].name} (${stops[oi].time}) → ${stops[di].name} (${stops[di].time}). Tarifa: ${money(selectedService.fare)}`;
+
+  $("purchaseForm").classList.remove("hidden");
+  $("ticketResult").innerHTML = "";
+};
+
+window.buyTicket = async function() {
+  if(!selectedService) return;
+
+  const name = $("passengerName").value.trim();
+  const username = $("passengerUser").value.trim();
+  const date = $("travelDate").value;
+
+  if(!name || !username || !date) {
+    toast("Completá todos los datos del pasajero.");
+    return;
+  }
+
+  if(date < new Date().toISOString().slice(0,10)) {
+    toast("La fecha del viaje no puede estar en el pasado.");
+    return;
+  }
+
+  const code = "MET-" + Math.random().toString(36).slice(2,9).toUpperCase();
+
+  const ticket = {
+    code,
+    passengerName:name,
+    username,
+    serviceId:selectedService.id,
+    service:selectedService.name,
+    origin:selectedService.stops[selectedOrigin].name,
+    destination:selectedService.stops[selectedDestination].name,
+    departure:selectedService.stops[selectedOrigin].time,
+    arrival:selectedService.stops[selectedDestination].time,
+    date,
+    fare:Number(selectedService.fare || 0),
+    status:"Activo",
+    createdAt:serverTimestamp()
+  };
+
+  try {
+    const ref = await addDoc(collection(db,"boletos"),ticket);
+    ticket.id = ref.id;
+    showTicket(ticket);
+    $("purchaseForm").classList.add("hidden");
+    $("passengerName").value = "";
+    $("passengerUser").value = "";
+    toast("¡Pasaje emitido!");
+  } catch(error) {
+    console.error(error);
+    toast("No se pudo emitir el pasaje: " + friendlyError(error));
+  }
+};
+
+function showTicket(t) {
+  $("ticketResult").innerHTML = `
+    <div class="card" id="ticketPrint">
+      <h2>Pasaje METRA</h2>
+      <p><strong>Número:</strong> ${esc(t.code)}</p>
+      <p><strong>Pasajero:</strong> ${esc(t.passengerName)}</p>
+      <p><strong>Usuario:</strong> ${esc(t.username)}</p>
+      <p><strong>Servicio:</strong> ${esc(t.service)}</p>
+      <p><strong>Origen:</strong> ${esc(t.origin)} — ${esc(t.departure)}</p>
+      <p><strong>Destino:</strong> ${esc(t.destination)} — ${esc(t.arrival)}</p>
+      <p><strong>Fecha:</strong> ${esc(t.date)}</p>
+      <p><strong>Importe:</strong> ${money(t.fare)}</p>
+      <p><strong>Estado:</strong> ${esc(t.status)}</p>
+      <div id="ticketQR"></div>
+      <p class="muted">Conservá este pasaje para tu viaje.</p>
+      <button class="btn" onclick="window.print()">Imprimir pasaje</button>
+    </div>
+  `;
+
+  if(window.QRCode) {
+    new QRCode($("ticketQR"), {
+      text:t.code,
+      width:130,
+      height:130
+    });
+  }
+}
+
+/* CONSULTA DE PASAJES */
+window.findTickets = async function() {
+  const username = $("lookupUser").value.trim();
+  if(!username) {
+    toast("Ingresá tu usuario.");
+    return;
+  }
+
+  try {
+    const q = query(collection(db,"boletos"),where("username","==",username));
+    const snap = await getDocs(q);
+    const results = snap.docs.map(d => ({id:d.id,...d.data()}));
+
+    $("myTickets").innerHTML = results.length
+      ? results.map(t => `
+        <div class="card">
+          <h3>${esc(t.code)}</h3>
+          <p><strong>Servicio:</strong> ${esc(t.service)}</p>
+          <p>${esc(t.origin)} → ${esc(t.destination)}</p>
+          <p><strong>Fecha:</strong> ${esc(t.date)}</p>
+          <p><strong>Estado:</strong> ${esc(t.status)}</p>
+        </div>
+      `).join("")
+      : '<div class="notice">No encontramos pasajes con ese usuario.</div>';
+  } catch(error) {
+    console.error(error);
+    toast("No se pudieron consultar los pasajes: " + friendlyError(error));
+  }
+};
+
+/* PANEL ADMINISTRATIVO */
+window.adminTab = function(id,button) {
+  document.querySelectorAll(".admin-section").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
+  $(id).classList.add("active");
+  button.classList.add("active");
+};
+
+function requireAdmin() {
+  if(!isAdmin || !currentUser) {
+    toast("No tenés permisos administrativos.");
+    return false;
+  }
+  return true;
+}
+
+function renderAdmin() {
+  $("countServices").textContent = services.length;
+  $("countTickets").textContent = tickets.length;
+  $("countNews").textContent = news.length;
+
+  $("adminServicesList").innerHTML = services.map(s => `
+    <div class="item">
+      <div class="row">
+        <div>
+          <h3>${esc(s.name)}</h3>
+          <p>${esc(s.from)} → ${esc(s.to)}</p>
+          <p class="muted">${esc(s.unit || "Sin unidad")} · ${esc(s.status || "")}</p>
+        </div>
+        <div>
+          <button class="btn small" onclick="editService('${s.id}')">Editar</button>
+          <button class="btn red small" onclick="removeService('${s.id}')">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  `).join("") || "<p>No hay servicios registrados.</p>";
+
+  $("adminNewsList").innerHTML = news.map(n => `
+    <div class="item">
+      <h3>${esc(n.title)}</h3>
+      <p>${esc(n.text)}</p>
+      <button class="btn red small" onclick="removeContent('novedades','${n.id}')">Eliminar</button>
+    </div>
+  `).join("");
+
+  $("adminNoticesList").innerHTML = notices.map(n => `
+    <div class="item">
+      <h3>${esc(n.title)}</h3>
+      <p>${esc(n.text)}</p>
+      <button class="btn red small" onclick="removeContent('avisos','${n.id}')">Eliminar</button>
+    </div>
+  `).join("");
+
+  $("adminTicketsList").innerHTML = tickets.map(t => `
+    <div class="item">
+      <h3>${esc(t.code)}</h3>
+      <p>${esc(t.passengerName)} · ${esc(t.username)}</p>
+      <p>${esc(t.service)}: ${esc(t.origin)} → ${esc(t.destination)}</p>
+      <p>Fecha: ${esc(t.date)} · ${money(t.fare)}</p>
+      <p><strong>Estado:</strong> ${esc(t.status)}</p>
+      ${t.status === "Cancelado" ? "" :
+        `<button class="btn red small" onclick="cancelTicket('${t.id}')">Marcar cancelado</button>`}
+    </div>
+  `).join("") || "<p>No hay pasajes registrados.</p>";
+}
+
+/* SERVICIOS ADMIN */
+window.saveService = async function() {
+  if(!requireAdmin()) return;
+
+  const name = $("serviceName").value.trim();
+  const from = $("serviceFrom").value.trim();
+  const to = $("serviceTo").value.trim();
+  const stops = parseStops($("serviceStops").value);
+
+  if(!name || !from || !to || stops.length < 2) {
+    toast("Completá el servicio y agregá al menos dos paradas con horarios válidos.");
+    return;
+  }
+
+  const service = {
+    name,
+    line:$("serviceLine").value.trim(),
+    unit:$("serviceUnit").value.trim(),
+    from,to,
+    status:$("serviceStatus").value.trim() || "Servicio normal",
+    fare:Number($("serviceFare").value || 0),
+    days:$("serviceDays").value.split(",").map(x=>x.trim()).filter(Boolean),
+    stops,
+    updatedAt:serverTimestamp()
+  };
+
+  try {
+    const id = $("editServiceId").value;
+    if(id) await updateDoc(doc(db,"servicios",id),service);
+    else await addDoc(collection(db,"servicios"),service);
+
+    clearServiceForm();
+    await loadAll();
+    toast("Servicio guardado.");
+  } catch(error) {
+    console.error(error);
+    toast("No se pudo guardar: " + friendlyError(error));
+  }
+};
+
+window.editService = function(id) {
+  const s = services.find(x => x.id === id);
+  if(!s || !requireAdmin()) return;
+
+  $("editServiceId").value = id;
+  $("serviceName").value = s.name || "";
+  $("serviceLine").value = s.line || "";
+  $("serviceUnit").value = s.unit || "";
+  $("serviceFrom").value = s.from || "";
+  $("serviceTo").value = s.to || "";
+  $("serviceStatus").value = s.status || "";
+  $("serviceFare").value = s.fare || 0;
+  $("serviceDays").value = (s.days || []).join(", ");
+  $("serviceStops").value = (s.stops || []).map(p=>`${p.name} | ${p.time}`).join("\n");
+
+  adminTab("servicesAdmin",document.querySelectorAll(".tabs button")[1]);
+  window.scrollTo(0,0);
+};
+
+window.clearServiceForm = function() {
+  ["editServiceId","serviceName","serviceLine","serviceUnit","serviceFrom",
+   "serviceTo","serviceStatus","serviceFare","serviceDays","serviceStops"]
+    .forEach(id => $(id).value = "");
+};
+
+window.removeService = async function(id) {
+  if(!requireAdmin() || !confirm("¿Eliminar este servicio?")) return;
+  try {
+    await deleteDoc(doc(db,"servicios",id));
+    await loadAll();
+    toast("Servicio eliminado.");
+  } catch(error) {
+    toast("No se pudo eliminar: " + friendlyError(error));
+  }
+};
+
+/* NOVEDADES Y AVISOS */
+window.addNews = async function() {
+  if(!requireAdmin()) return;
+  const title = $("newsTitle").value.trim();
+  const text = $("newsText").value.trim();
+  if(!title || !text) return toast("Completá título y contenido.");
+
+  try {
+    await addDoc(collection(db,"novedades"),{title,text,createdAt:serverTimestamp()});
+    $("newsTitle").value = "";
+    $("newsText").value = "";
+    await loadAll();
+    toast("Novedad publicada.");
+  } catch(error) {
+    toast("Error: " + friendlyError(error));
+  }
+};
+
+window.addNotice = async function() {
+  if(!requireAdmin()) return;
+  const title = $("noticeTitle").value.trim();
+  const text = $("noticeText").value.trim();
+  if(!title || !text) return toast("Completá título y descripción.");
+
+  try {
+    await addDoc(collection(db,"avisos"),{title,text,createdAt:serverTimestamp()});
+    $("noticeTitle").value = "";
+    $("noticeText").value = "";
+    await loadAll();
+    toast("Aviso publicado.");
+  } catch(error) {
+    toast("Error: " + friendlyError(error));
+  }
+};
+
+window.removeContent = async function(collectionName,id) {
+  if(!requireAdmin() || !confirm("¿Eliminar esta publicación?")) return;
+  try {
+    await deleteDoc(doc(db,collectionName,id));
+    await loadAll();
+    toast("Contenido eliminado.");
+  } catch(error) {
+    toast("Error: " + friendlyError(error));
+  }
+};
+
+/* PASAJES ADMIN */
+window.cancelTicket = async function(id) {
+  if(!requireAdmin() || !confirm("¿Marcar este pasaje como cancelado?")) return;
+
+  try {
+    await updateDoc(doc(db,"boletos",id),{
+      status:"Cancelado",
+      cancelledAt:serverTimestamp()
+    });
+    await loadAll();
+    toast("Pasaje marcado como cancelado.");
+  } catch(error) {
+    toast("Error: " + friendlyError(error));
+  }
+};
+
+/* CONFIGURACIÓN */
+async function loadLogo() {
+  try {
+    const snap = await getDoc(doc(db,"configuracion","general"));
+    if(snap.exists() && snap.data().logoURL) {
+      const url = snap.data().logoURL;
+      $("brand").innerHTML = `<img src="${esc(url)}" alt="METRA">`;
+      $("logoURL").value = url;
+    }
+  } catch(error) {
+    console.warn("No se pudo cargar el logo",error);
+  }
+}
+
+window.saveLogo = async function() {
+  if(!requireAdmin()) return;
+  const logoURL = $("logoURL").value.trim();
+
+  if(logoURL && !/^https:\/\/.+/i.test(logoURL)) {
+    toast("Ingresá una URL HTTPS válida.");
+    return;
+  }
+
+  try {
+    await setDoc(doc(db,"configuracion","general"),{logoURL},{merge:true});
+    $("brand").innerHTML = logoURL
+      ? `<img src="${esc(logoURL)}" alt="METRA">`
+      : 'ME<span>TRA</span>';
+    toast("Logo actualizado.");
+  } catch(error) {
+    toast("No se pudo guardar: " + friendlyError(error));
+  }
+};
+
+/* INICIALIZACIÓN */
+async function init() {
+  try {
+    await loadLogo();
+    await loadAll();
+  } catch(error) {
+    console.warn(error);
+  }
+}
+init();
+
+</script>
+
+</body>
+</html>
